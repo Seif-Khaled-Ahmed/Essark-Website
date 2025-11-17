@@ -1,0 +1,67 @@
+.seatsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.seatCard {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.seatCard:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.seatCard.available {
+    border-color: var(--success);
+    background: #f0fff4;
+}
+
+.seatCard.listed {
+    border-color: var(--info);
+    background: #f0f8ff;
+}
+
+.seatCard.pending {
+    border-color: var(--warning);
+    background: #fffaf0;
+}
+
+.seatCard.sold {
+    border-color: var(--danger);
+    background: #fff5f5;
+}
+
+.seatId {
+    font-weight: bold;
+    color: var(--secondary);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.seatStatus {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.seatDescription {
+    font-size: 12px;
+    color: #666;
+    margin: 8px 0;
+}
+
+.seatListedBy {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 8px;
+}

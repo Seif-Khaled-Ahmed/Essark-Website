@@ -1,0 +1,131 @@
+/* Signup.module.css */
+.signupContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(135deg, #1a3a3a 0%, #2c5f5f 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.signupCard {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  width: 420px;
+  max-width: 90%;
+  margin: auto;
+}
+
+.signupLogo {
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  color: #1a3a3a;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+.signupSubtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.formGroup {
+  margin-bottom: 20px;
+}
+
+.formGroup label {
+  display: block;
+  margin-bottom: 8px;
+  color: #2c5f5f;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.formGroup input {
+  width: 100%;
+  padding: 12px 0px; /* ← changed from just 12px to give horizontal padding */
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.3s;
+  background: white;
+  color: #333;
+}
+.formGroup input::placeholder {
+  color: #999;
+}
+
+.formGroup input:focus {
+  outline: none;
+  border-color: #4a8080;
+  box-shadow: 0 0 0 3px rgba(74, 128, 128, 0.1);
+}
+
+.formGroup input:disabled {
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.errorMessage {
+  color: #e74c3c;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background-color: #ffebee;
+  border-radius: 6px;
+  font-size: 14px;
+  border-left: 4px solid #e74c3c;
+}
+
+.signupBtn {
+  width: 100%;
+  padding: 14px;
+  background: #2c5f5f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.signupBtn:hover:not(:disabled) {
+  background: #1a3a3a;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.signupBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.redirectText {
+  text-align: center;
+  margin-top: 20px;
+  color: #555;
+  font-size: 14px;
+}
+
+.redirectText a {
+  color: #2c5f5f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.redirectText a:hover {
+  text-decoration: underline;
+}

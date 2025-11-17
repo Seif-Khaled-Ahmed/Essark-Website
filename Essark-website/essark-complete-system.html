@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESSARK - Educational Seats Marketplace</title>
+    
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-logo">ESSARK</div>
+            <div class="login-subtitle">Educational Seats Marketplace</div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                
+                <button type="submit" class="login-btn">Sign In</button>
+            </form>
+            
+            <div class="demo-users">
+                <h4>Demo Credentials:</h4>
+                <div class="user-list">
+                    <div>
+                        <strong>Regular Users:</strong><br>
+                        adham@essark.com<br>
+                        ahmed@essark.com<br>
+                        sarky@essark.com
+                    </div>
+                    <div>
+                        <strong>Admin:</strong><br>
+                        marwan@essark.com<br>
+                        <br>
+                        Password: 123456
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">ESSARK</div>
+                <div class="header-info">
+                    <div class="user-display">
+                        <span class="user-name" id="currentUserName">-</span>
+                        <span class="user-email" id="currentUserEmail">-</span>
+                    </div>
+                    <span class="admin-indicator" id="adminIndicator" style="display: none;">ADMIN</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- App Layout -->
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav id="userNav" style="display: none;">
+                    <h3 class="sidebar-title">Navigation</h3>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <button class="nav-link active" onclick="showPage('marketplace', this)">Marketplace</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('myOrders', this)">My Orders</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('mySeats', this)">My Seats</button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <nav id="adminNav" style="display: none;">
+                    <h3 class="sidebar-title">Admin Dashboard</h3>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <button class="nav-link active" onclick="showPage('dashboard', this)">Dashboard</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('pendingApprovals', this)">Pending Approvals</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('seatManagement', this)">Seat Management</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('userManagement', this)">User Management</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="showPage('orderHistory', this)">Order History</button>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- User Pages -->
+                <div id="marketplace" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Marketplace</h1>
+                        <p class="page-subtitle">Browse and purchase educational seats</p>
+                    </div>
+
+                    <div class="search-controls">
+                        <input type="text" class="search-input" placeholder="Search by Seat ID..." id="marketSearch" onkeyup="searchMarket()">
+                        <select class="filter-select" id="marketFilter" onchange="searchMarket()">
+                            <option value="">All Categories</option>
+                            <option value="available">Empty Seats</option>
+                            <option value="listed">For Sale by Users</option>
+                        </select>
+                    </div>
+
+                    <!-- Empty Seats Section -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2 class="section-title">Empty Seats (Direct from Platform)</h2>
+                            <span class="section-count" id="emptyCount">0 available</span>
+                        </div>
+                        <div class="seats-grid" id="emptySeatsGrid"></div>
+                    </div>
+
+                    <!-- Listed Seats Section -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2 class="section-title">Seats for Sale by Users</h2>
+                            <span class="section-count" id="listedCount">0 available</span>
+                        </div>
+                        <div class="seats-grid" id="listedSeatsGrid"></div>
+                    </div>
+                </div>
+
+                <div id="myOrders" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">My Orders</h1>
+                        <p class="page-subtitle">Track your seat purchase orders</p>
+                    </div>
+
+                    <div class="section-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Seat ID</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Admin Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myOrdersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mySeats" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">My Seats</h1>
+                        <p class="page-subtitle">Manage your owned seats</p>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2 class="section-title">Owned Seats</h2>
+                            <span class="section-count" id="ownedCount">0 seats</span>
+                        </div>
+                        <div class="seats-grid" id="ownedSeatsGrid"></div>
+                    </div>
+                </div>
+
+                <!-- Admin Pages -->
+                <div id="dashboard" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Admin Dashboard</h1>
+                        <p class="page-subtitle">System overview and management</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Seats</div>
+                            <div class="stat-value">2,000</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Available</div>
+                            <div class="stat-value" id="statAvailable">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Pending</div>
+                            <div class="stat-value" id="statPending">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Sold</div>
+                            <div class="stat-value" id="statSold">0</div>
+                        </div>
+                    </div>
+
+                    <div class="admin-controls">
+                        <h4>Quick Actions</h4>
+                        <div class="control-buttons">
+                            <button class="btn btn-primary" onclick="exportAllData()">Export All Data</button>
+                            <button class="btn btn-warning" onclick="resetPendingSeats()">Clear Pending Seats</button>
+                            <button class="btn btn-danger" onclick="resetAllData()">Reset System</button>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Activity</h2>
+                        </div>
+                        <div id="recentActivity"></div>
+                    </div>
+                </div>
+
+                <div id="pendingApprovals" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Pending Approvals</h1>
+                        <p class="page-subtitle">Review and approve seat purchase orders</p>
+                    </div>
+
+                    <div class="section-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Seat ID</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="seatManagement" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Seat Management</h1>
+                        <p class="page-subtitle">Manage all seats in the system</p>
+                    </div>
+
+                    <div class="search-controls">
+                        <input type="text" class="search-input" placeholder="Search seats..." id="seatSearch" onkeyup="searchSeats()">
+                        <select class="filter-select" id="seatStatusFilter" onchange="searchSeats()">
+                            <option value="">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="pending">Pending</option>
+                            <option value="sold">Sold</option>
+                            <option value="listed">Listed</option>
+                        </select>
+                    </div>
+
+                    <div class="section-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Seat ID</th>
+                                    <th>Status</th>
+                                    <th>Owner</th>
+                                    <th>Listed By</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="seatsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="userManagement" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">User Management</h1>
+                        <p class="page-subtitle">Manage registered users</p>
+                    </div>
+
+                    <div class="section-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Seats Owned</th>
+                                    <th>Total Orders</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="orderHistory" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Order History</h1>
+                        <p class="page-subtitle">Complete order history</p>
+                    </div>
+
+                    <div class="section-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Seat ID</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Admin Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="buyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Place Order</h3>
+                <button class="modal-close" onclick="closeModal('buyModal')">&times;</button>
+            </div>
+            
+            <div class="info-box">
+                <p><strong>Seat ID:</strong> <span id="buySeatId"></span></p>
+                <p><strong>Price:</strong> 20,000 EGP</p>
+                <div id="seatSellerInfo"></div>
+            </div>
+            
+            <div class="warning-box">
+                <strong>Order Process:</strong>
+                <ol style="margin-top: 10px; padding-left: 20px;">
+                    <li>Submit order for review</li>
+                    <li>Admin approval required</li>
+                    <li>Contact for payment arrangement</li>
+                    <li>Seat assignment upon completion</li>
+                </ol>
+            </div>
+            
+            <button class="btn btn-success" style="width: 100%;" onclick="placeOrder()">Submit Order</button>
+        </div>
+    </div>
+
+    <div id="sellModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">List Seat for Sale</h3>
+                <button class="modal-close" onclick="closeModal('sellModal')">&times;</button>
+            </div>
+            
+            <form onsubmit="listSeat(event)">
+                <div class="form-group">
+                    <label>Seat ID</label>
+                    <input type="text" id="sellSeatId" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Price (Fixed)</label>
+                    <input type="text" value="20,000 EGP" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="sellDescription" required placeholder="Describe your seat and why someone should buy it..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">List for Sale</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Database
+        let db = {
+            users: [
+                { id: 1, name: 'Adham', email: 'adham@essark.com', password: '123456', phone: '+20 100 123 4567', type: 'user' },
+                { id: 2, name: 'Ahmed', email: 'ahmed@essark.com', password: '123456', phone: '+20 101 234 5678', type: 'user' },
+                { id: 3, name: 'Sarky', email: 'sarky@essark.com', password: '123456', phone: '+20 102 345 6789', type: 'user' },
+                { id: 4, name: 'Marwan', email: 'marwan@essark.com', password: '123456', phone: '+20 103 456 7890', type: 'admin' }
+            ],
+            seats: [],
+            orders: [],
+            activities: []
+        };
+
+        let currentUser = null;
+
+        // Initialize
+        function init() {
+            const savedData = localStorage.getItem('essarkDB');
+            if (savedData) {
+                db = JSON.parse(savedData);
+            } else {
+                // Generate 2000 seats
+                for (let i = 1; i <= 2000; i++) {
+                    db.seats.push({
+                        id: `SEAT-${String(i).padStart(4, '0')}`,
+                        status: 'available',
+                        owner: null,
+                        ownerId: null,
+                        listedBy: null,
+                        description: null,
+                        price: 20000
+                    });
+                }
+                saveDB();
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem('essarkDB', JSON.stringify(db));
+        }
+
+        function logActivity(action) {
+            db.activities.unshift({
+                action: action,
+                timestamp: new Date().toISOString(),
+                user: currentUser ? currentUser.name : 'System'
+            });
+            if (db.activities.length > 50) {
+                db.activities = db.activities.slice(0, 50);
+            }
+            saveDB();
+        }
+
+        // Authentication
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = db.users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                
+                // Update header
+                document.getElementById('currentUserName').textContent = user.name;
+                document.getElementById('currentUserEmail').textContent = user.email;
+                
+                if (user.type === 'admin') {
+                    document.getElementById('adminIndicator').style.display = 'block';
+                    document.getElementById('adminNav').style.display = 'block';
+                    document.getElementById('userNav').style.display = 'none';
+                    showPage('dashboard');
+                } else {
+                    document.getElementById('adminIndicator').style.display = 'none';
+                    document.getElementById('userNav').style.display = 'block';
+                    document.getElementById('adminNav').style.display = 'none';
+                    showPage('marketplace');
+                }
+                
+                logActivity(`${user.name} logged in`);
+                updateAllData();
+            } else {
+                showNotification('Invalid email or password', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        // Navigation
+        function showPage(pageId, button) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const page = document.getElementById(pageId);
+            if (page) {
+                page.classList.add('active');
+            }
+            
+            // Update nav
+            if (button) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                button.classList.add('active');
+            }
+            
+            updateAllData();
+        }
+
+        // Update all data
+        function updateAllData() {
+            if (currentUser.type === 'admin') {
+                updateDashboard();
+                updatePendingOrders();
+                updateSeatManagement();
+                updateUserManagement();
+                updateOrderHistory();
+            } else {
+                updateMarketplace();
+                updateMyOrders();
+                updateMySeats();
+            }
+        }
+
+        // User Functions
+        function updateMarketplace() {
+            const emptySeats = db.seats.filter(s => s.status === 'available');
+            const listedSeats = db.seats.filter(s => s.status === 'listed');
+            
+            document.getElementById('emptyCount').textContent = `${emptySeats.length} available`;
+            document.getElementById('listedCount').textContent = `${listedSeats.length} available`;
+            
+            // Empty seats grid
+            const emptyGrid = document.getElementById('emptySeatsGrid');
+            if (emptySeats.length === 0) {
+                emptyGrid.innerHTML = '<div class="empty-state">No empty seats available</div>';
+            } else {
+                emptyGrid.innerHTML = emptySeats.slice(0, 50).map(seat => `
+                    <div class="seat-card available" onclick="openBuyModal('${seat.id}')">
+                        <div class="seat-id">${seat.id}</div>
+                        <div class="seat-price">20,000 EGP</div>
+                        <div class="status-badge status-available">Available</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Listed seats grid
+            const listedGrid = document.getElementById('listedSeatsGrid');
+            if (listedSeats.length === 0) {
+                listedGrid.innerHTML = '<div class="empty-state">No seats listed for sale by users</div>';
+            } else {
+                listedGrid.innerHTML = listedSeats.map(seat => `
+                    <div class="seat-card listed" onclick="openBuyModal('${seat.id}')">
+                        <div class="seat-id">${seat.id}</div>
+                        <div class="seat-price">20,000 EGP</div>
+                        <div class="status-badge status-listed">For Sale</div>
+                        <div class="seat-info">by ${seat.listedBy}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function searchMarket() {
+            const searchTerm = document.getElementById('marketSearch').value.toLowerCase();
+            const filter = document.getElementById('marketFilter').value;
+            
+            let emptySeats = db.seats.filter(s => s.status === 'available');
+            let listedSeats = db.seats.filter(s => s.status === 'listed');
+            
+            if (searchTerm) {
+                emptySeats = emptySeats.filter(s => s.id.toLowerCase().includes(searchTerm));
+                listedSeats = listedSeats.filter(s => s.id.toLowerCase().includes(searchTerm));
+            }
+            
+            if (filter === 'available') {
+                listedSeats = [];
+            } else if (filter === 'listed') {
+                emptySeats = [];
+            }
+            
+            // Update empty seats grid
+            const emptyGrid = document.getElementById('emptySeatsGrid');
+            if (emptySeats.length === 0) {
+                emptyGrid.innerHTML = '<div class="empty-state">No matching empty seats</div>';
+            } else {
+                emptyGrid.innerHTML = emptySeats.slice(0, 50).map(seat => `
+                    <div class="seat-card available" onclick="openBuyModal('${seat.id}')">
+                        <div class="seat-id">${seat.id}</div>
+                        <div class="seat-price">20,000 EGP</div>
+                        <div class="status-badge status-available">Available</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Update listed seats grid
+            const listedGrid = document.getElementById('listedSeatsGrid');
+            if (listedSeats.length === 0) {
+                listedGrid.innerHTML = '<div class="empty-state">No matching listed seats</div>';
+            } else {
+                listedGrid.innerHTML = listedSeats.map(seat => `
+                    <div class="seat-card listed" onclick="openBuyModal('${seat.id}')">
+                        <div class="seat-id">${seat.id}</div>
+                        <div class="seat-price">20,000 EGP</div>
+                        <div class="status-badge status-listed">For Sale</div>
+                        <div class="seat-info">by ${seat.listedBy}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openBuyModal(seatId) {
+            const seat = db.seats.find(s => s.id === seatId);
+            document.getElementById('buySeatId').textContent = seatId;
+            
+            const sellerInfo = document.getElementById('seatSellerInfo');
+            if (seat.listedBy) {
+                sellerInfo.innerHTML = `
+                    <p><strong>Listed by:</strong> ${seat.listedBy}</p>
+                    <p><strong>Description:</strong> ${seat.description || 'No description'}</p>
+                `;
+            } else {
+                sellerInfo.innerHTML = '<p><strong>Direct from Platform</strong></p>';
+            }
+            
+            document.getElementById('buyModal').classList.add('active');
+        }
+
+        function placeOrder() {
+            const seatId = document.getElementById('buySeatId').textContent;
+            const seat = db.seats.find(s => s.id === seatId);
+            
+            const order = {
+                id: `ORD-${String(db.orders.length + 1).padStart(4, '0')}`,
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userEmail: currentUser.email,
+                seatId: seatId,
+                status: 'pending',
+                date: new Date().toISOString(),
+                adminNotes: null
+            };
+            
+            db.orders.push(order);
+            seat.status = 'pending';
+            
+            saveDB();
+            logActivity(`${currentUser.name} placed order for ${seatId}`);
+            closeModal('buyModal');
+            showNotification('Order placed successfully! Awaiting admin approval.', 'success');
+            updateAllData();
+        }
+
+        function updateMyOrders() {
+            const tbody = document.getElementById('myOrdersTable');
+            const myOrders = db.orders.filter(o => o.userId === currentUser.id);
+            
+            if (myOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No orders yet</td></tr>';
+            } else {
+                tbody.innerHTML = myOrders.map(order => `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td>${order.seatId}</td>
+                        <td>${new Date(order.date).toLocaleDateString()}</td>
+                        <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                        <td>${order.adminNotes || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function updateMySeats() {
+            const mySeats = db.seats.filter(s => s.ownerId === currentUser.id);
+            document.getElementById('ownedCount').textContent = `${mySeats.length} seats`;
+            
+            const grid = document.getElementById('ownedSeatsGrid');
+            if (mySeats.length === 0) {
+                grid.innerHTML = '<div class="empty-state">You don\'t own any seats yet</div>';
+            } else {
+                grid.innerHTML = mySeats.map(seat => `
+                    <div class="seat-card">
+                        <div class="seat-id">${seat.id}</div>
+                        <div class="seat-price">Owned</div>
+                        ${seat.status === 'listed' ? 
+                            `<div class="status-badge status-listed">Listed</div>
+                             <button class="btn btn-warning btn-sm" onclick="openSellModal('${seat.id}')">Edit</button>` :
+                            `<button class="btn btn-success btn-sm" onclick="openSellModal('${seat.id}')">List for Sale</button>`
+                        }
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openSellModal(seatId) {
+            document.getElementById('sellSeatId').value = seatId;
+            const seat = db.seats.find(s => s.id === seatId);
+            if (seat.description) {
+                document.getElementById('sellDescription').value = seat.description;
+            }
+            document.getElementById('sellModal').classList.add('active');
+        }
+
+        function listSeat(event) {
+            event.preventDefault();
+            
+            const seatId = document.getElementById('sellSeatId').value;
+            const description = document.getElementById('sellDescription').value;
+            
+            const seat = db.seats.find(s => s.id === seatId);
+            seat.status = 'listed';
+            seat.description = description;
+            seat.listedBy = currentUser.name;
+            
+            saveDB();
+            logActivity(`${currentUser.name} listed ${seatId} for sale`);
+            closeModal('sellModal');
+            showNotification('Seat listed successfully!', 'success');
+            updateAllData();
+        }
+
+        // Admin Functions
+        function updateDashboard() {
+            const available = db.seats.filter(s => s.status === 'available' || s.status === 'listed').length;
+            const pending = db.seats.filter(s => s.status === 'pending').length;
+            const sold = db.seats.filter(s => s.status === 'sold').length;
+            
+            document.getElementById('statAvailable').textContent = available;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statSold').textContent = sold;
+            
+            // Recent activity
+            const activityDiv = document.getElementById('recentActivity');
+            if (db.activities.length === 0) {
+                activityDiv.innerHTML = '<div class="empty-state">No recent activity</div>';
+            } else {
+                activityDiv.innerHTML = db.activities.slice(0, 10).map(activity => `
+                    <div style="padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                        <strong>${activity.user}</strong>: ${activity.action}
+                        <div style="color: #999; font-size: 12px;">
+                            ${new Date(activity.timestamp).toLocaleString()}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updatePendingOrders() {
+            const tbody = document.getElementById('pendingTable');
+            const pendingOrders = db.orders.filter(o => o.status === 'pending');
+            
+            if (pendingOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No pending orders</td></tr>';
+            } else {
+                tbody.innerHTML = pendingOrders.map(order => `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td>${order.userName}</td>
+                        <td>${order.userEmail}</td>
+                        <td>${order.seatId}</td>
+                        <td>${new Date(order.date).toLocaleDateString()}</td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-success btn-sm" onclick="approveOrder('${order.id}')">Approve</button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectOrder('${order.id}')">Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function approveOrder(orderId) {
+            const order = db.orders.find(o => o.id === orderId);
+            const seat = db.seats.find(s => s.id === order.seatId);
+            
+            order.status = 'approved';
+            order.adminNotes = `Approved by ${currentUser.name}`;
+            
+            seat.status = 'sold';
+            seat.owner = order.userName;
+            seat.ownerId = order.userId;
+            seat.listedBy = null;
+            seat.description = null;
+            
+            saveDB();
+            logActivity(`Approved order ${orderId} for ${order.userName}`);
+            showNotification(`Order ${orderId} approved!`, 'success');
+            updateAllData();
+        }
+
+        function rejectOrder(orderId) {
+            const order = db.orders.find(o => o.id === orderId);
+            const seat = db.seats.find(s => s.id === order.seatId);
+            
+            order.status = 'rejected';
+            order.adminNotes = `Rejected by ${currentUser.name}`;
+            
+            if (seat.listedBy) {
+                seat.status = 'listed';
+            } else {
+                seat.status = 'available';
+            }
+            
+            saveDB();
+            logActivity(`Rejected order ${orderId}`);
+            showNotification(`Order ${orderId} rejected`, 'warning');
+            updateAllData();
+        }
+
+        function updateSeatManagement() {
+            searchSeats();
+        }
+
+        function searchSeats() {
+            const searchTerm = document.getElementById('seatSearch')?.value.toLowerCase() || '';
+            const statusFilter = document.getElementById('seatStatusFilter')?.value || '';
+            
+            let filteredSeats = db.seats;
+            
+            if (searchTerm) {
+                filteredSeats = filteredSeats.filter(s => s.id.toLowerCase().includes(searchTerm));
+            }
+            
+            if (statusFilter) {
+                filteredSeats = filteredSeats.filter(s => s.status === statusFilter);
+            }
+            
+            const tbody = document.getElementById('seatsTable');
+            if (filteredSeats.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No matching seats</td></tr>';
+            } else {
+                tbody.innerHTML = filteredSeats.slice(0, 100).map(seat => `
+                    <tr>
+                        <td>${seat.id}</td>
+                        <td><span class="status-badge status-${seat.status}">${seat.status}</span></td>
+                        <td>${seat.owner || '-'}</td>
+                        <td>${seat.listedBy || '-'}</td>
+                        <td>${seat.description ? seat.description.substring(0, 50) + '...' : '-'}</td>
+                        <td>
+                            ${seat.status === 'pending' ? 
+                                `<button class="btn btn-info btn-sm" onclick="viewSeat('${seat.id}')">View</button>` :
+                                `<button class="btn btn-warning btn-sm" onclick="resetSeat('${seat.id}')">Reset</button>`
+                            }
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function resetSeat(seatId) {
+            if (confirm(`Reset seat ${seatId} to available?`)) {
+                const seat = db.seats.find(s => s.id === seatId);
+                seat.status = 'available';
+                seat.owner = null;
+                seat.ownerId = null;
+                seat.listedBy = null;
+                seat.description = null;
+                
+                saveDB();
+                logActivity(`Reset seat ${seatId} to available`);
+                showNotification(`Seat ${seatId} reset`, 'success');
+                updateAllData();
+            }
+        }
+
+        function updateUserManagement() {
+            const tbody = document.getElementById('usersTable');
+            const users = db.users.filter(u => u.type !== 'admin');
+            
+            tbody.innerHTML = users.map(user => {
+                const ownedSeats = db.seats.filter(s => s.ownerId === user.id).length;
+                const totalOrders = db.orders.filter(o => o.userId === user.id).length;
+                
+                return `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phone}</td>
+                        <td>${ownedSeats}</td>
+                        <td>${totalOrders}</td>
+                        <td>
+                            <button class="btn btn-info btn-sm" onclick="viewUser(${user.id})">View</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewUser(userId) {
+            const user = db.users.find(u => u.id === userId);
+            alert(`User Details:\n\nName: ${user.name}\nEmail: ${user.email}\nPhone: ${user.phone}`);
+        }
+
+        function updateOrderHistory() {
+            const tbody = document.getElementById('ordersTable');
+            
+            if (db.orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No orders yet</td></tr>';
+            } else {
+                tbody.innerHTML = db.orders.map(order => `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td>${order.userName}</td>
+                        <td>${order.seatId}</td>
+                        <td>${new Date(order.date).toLocaleDateString()}</td>
+                        <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                        <td>${order.adminNotes || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Admin Controls
+        function exportAllData() {
+            const data = {
+                seats: db.seats,
+                orders: db.orders,
+                users: db.users.filter(u => u.type !== 'admin')
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'essark_data_export.json';
+            a.click();
+            
+            showNotification('Data exported successfully!', 'success');
+        }
+
+        function resetPendingSeats() {
+            if (confirm('Reset all pending seats to available?')) {
+                db.seats.forEach(seat => {
+                    if (seat.status === 'pending') {
+                        seat.status = 'available';
+                    }
+                });
+                
+                db.orders.forEach(order => {
+                    if (order.status === 'pending') {
+                        order.status = 'cancelled';
+                        order.adminNotes = 'Bulk cancelled by admin';
+                    }
+                });
+                
+                saveDB();
+                logActivity('Reset all pending seats');
+                showNotification('Pending seats reset', 'success');
+                updateAllData();
+            }
+        }
+
+        function resetAllData() {
+            if (confirm('WARNING: This will reset ALL data. Are you sure?')) {
+                if (confirm('This action cannot be undone. Continue?')) {
+                    localStorage.removeItem('essarkDB');
+                    location.reload();
+                }
+            }
+        }
+
+        // Utilities
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = 
+                type === 'error' ? 'var(--danger)' :
+                type === 'warning' ? 'var(--warning)' :
+                type === 'info' ? 'var(--info)' : 'var(--success)';
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 4000);
+        }
+
+        function viewSeat(seatId) {
+            const seat = db.seats.find(s => s.id === seatId);
+            const order = db.orders.find(o => o.seatId === seatId && o.status === 'pending');
+            if (order) {
+                alert(`Seat: ${seatId}\nOrdered by: ${order.userName}\nEmail: ${order.userEmail}\nDate: ${new Date(order.date).toLocaleDateString()}`);
+            }
+        }
+
+        // Modal close on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
