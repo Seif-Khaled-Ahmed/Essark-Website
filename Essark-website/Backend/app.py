@@ -5,6 +5,7 @@ import os
 from functools import wraps
 from auth import authenticate_user, get_user_by_id
 from excel_manager import ExcelManager
+from seats_manager import SeatsManager
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
@@ -22,6 +23,7 @@ CORS(app,
      methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
 # Initialize Excel Manager
 excel_manager = ExcelManager()
+seats_manager = SeatsManager()
 
 
 def login_required(f):
@@ -313,22 +315,300 @@ def health():
     return jsonify({'status': 'healthy', 'message': 'Backend is running'}), 200
 
 
+# ============================================
+# SEATS ENDPOINTS
+# ============================================
+
+@app.route('/api/seats', methods=['GET'])
+def get_seats():
+    """Get all seats or filter by query parameters"""
+    try:
+        # Check for query parameters
+        institution = request.args.get('institution')
+        program = request.args.get('program')
+        availability = request.args.get('availability')
+        
+        if institution:
+            seats = seats_manager.get_seats_by_institution(institution)
+        elif program:
+            seats = seats_manager.get_seats_by_program(program)
+        elif availability == 'available':
+            seats = seats_manager.get_available_seats()
+        else:
+            seats = seats_manager.get_all_seats()
+        
+        return jsonify({'seats': seats}), 200
+        
+    except Exception as e:
+        print(f"Error fetching seats: {str(e)}")
+        return jsonify({'error': 'Failed to fetch seats'}), 500
+
+
+@app.route('/api/seats/available', methods=['GET'])
+def get_available_seats():
+    """Get only available seats"""
+    try:
+        seats = seats_manager.get_available_seats()
+        return jsonify({'seats': seats}), 200
+    except Exception as e:
+        print(f"Error fetching available seats: {str(e)}")
+        return jsonify({'error': 'Failed to fetch available seats'}), 500
+
+
+@app.route('/api/seats/<seat_code>', methods=['GET'])
+def get_seat(seat_code):
+    """Get a specific seat by code"""
+    try:
+        seat = seats_manager.get_seat_by_code(seat_code)
+        
+        if not seat:
+            return jsonify({'error': 'Seat not found'}), 404
+        
+        return jsonify({'seat': seat}), 200
+        
+    except Exception as e:
+        print(f"Error fetching seat: {str(e)}")
+        return jsonify({'error': 'Failed to fetch seat'}), 500
+
+
+@app.route('/api/seats/<seat_code>/purchase', methods=['POST'])
+@login_required
+def purchase_seat(seat_code):
+    """Purchase a seat"""
+    try:
+        user_id = session.get('user_id')
+        
+        # Check seat exists
+        seat = seats_manager.get_seat_by_code(seat_code)
+        if not seat:
+            return jsonify({'error': 'Seat not found'}), 404
+        
+        # Check if seat is available
+        if seat['availability'] != 'available':
+            return jsonify({'error': 'Seat is not available for purchase'}), 400
+        
+        # Purchase seat
+        result = seats_manager.purchase_seat(seat_code, user_id)
+        
+        if not result['success']:
+            return jsonify({'error': result.get('error', 'Failed to purchase seat')}), 400
+        
+        # Log the activity
+        user = get_user_by_id(user_id)
+        if user:
+            excel_manager.log_activity(
+                action=f"{user['fullname']} purchased seat {seat_code}",
+                user_id=user_id
+            )
+        
+        return jsonify({
+            'message': 'Seat purchased successfully',
+            'seat': result['seat']
+        }), 200
+        
+    except Exception as e:
+        print(f"Error purchasing seat: {str(e)}")
+        return jsonify({'error': 'An error occurred during purchase'}), 500
+
+
+@app.route('/api/seats/my-seats', methods=['GET'])
+@login_required
+def get_my_seats():
+    """Get current user's purchased seats"""
+    try:
+        user_id = session.get('user_id')
+        seats = seats_manager.get_user_seats(user_id)
+        
+        return jsonify({'seats': seats}), 200
+        
+    except Exception as e:
+        print(f"Error fetching user seats: {str(e)}")
+        return jsonify({'error': 'Failed to fetch your seats'}), 500
+
+
+@app.route('/api/seats/statistics', methods=['GET'])
+@login_required
+def get_seats_statistics():
+    """Get statistics about seats (admin only)"""
+    user_type = session.get('user_type')
+    
+    if user_type != 'admin':
+        return jsonify({'error': 'Unauthorized - Admin access required'}), 403
+    
+    try:
+        stats = seats_manager.get_seats_statistics()
+        return jsonify({'statistics': stats}), 200
+        
+    except Exception as e:
+        print(f"Error fetching statistics: {str(e)}")
+        return jsonify({'error': 'Failed to fetch statistics'}), 500
+
+
+@app.route('/api/seats/admin/add', methods=['POST'])
+@login_required
+def add_seat():
+    """Add a new seat (admin only)"""
+    user_type = session.get('user_type')
+    
+    if user_type != 'admin':
+        return jsonify({'error': 'Unauthorized - Admin access required'}), 403
+    
+    try:
+        data = request.get_json()
+        
+        # Validate required fields
+        seat_code = data.get('seat_code', '').strip()
+        price = data.get('price')
+        institution = data.get('institution', '').strip()
+        program = data.get('program', '').strip()
+        
+        if not seat_code:
+            return jsonify({'error': 'Seat code is required'}), 400
+        
+        if not price:
+            return jsonify({'error': 'Price is required'}), 400
+        
+        if not institution:
+            return jsonify({'error': 'Institution is required'}), 400
+        
+        if not program:
+            return jsonify({'error': 'Program is required'}), 400
+        
+        # Optional fields
+        availability = data.get('availability', 'available')
+        owner = data.get('owner', 'essark')
+        
+        # Add seat
+        result = seats_manager.add_seat(
+            seat_code=seat_code,
+            price=price,
+            institution=institution,
+            program=program,
+            availability=availability,
+            owner=owner
+        )
+        
+        if not result['success']:
+            return jsonify({'error': result.get('error', 'Failed to add seat')}), 400
+        
+        # Log activity
+        user_id = session.get('user_id')
+        user = get_user_by_id(user_id)
+        if user:
+            excel_manager.log_activity(
+                action=f"{user['fullname']} added seat {seat_code}",
+                user_id=user_id
+            )
+        
+        return jsonify({
+            'message': 'Seat added successfully',
+            'seat_code': seat_code
+        }), 201
+        
+    except Exception as e:
+        print(f"Error adding seat: {str(e)}")
+        return jsonify({'error': 'An error occurred while adding seat'}), 500
+
+
+@app.route('/api/seats/admin/<seat_code>', methods=['PUT'])
+@login_required
+def update_seat(seat_code):
+    """Update a seat (admin only)"""
+    user_type = session.get('user_type')
+    
+    if user_type != 'admin':
+        return jsonify({'error': 'Unauthorized - Admin access required'}), 403
+    
+    try:
+        data = request.get_json()
+        
+        # Update seat with provided fields
+        result = seats_manager.update_seat(seat_code, **data)
+        
+        if not result['success']:
+            return jsonify({'error': result.get('error', 'Failed to update seat')}), 400
+        
+        # Log activity
+        user_id = session.get('user_id')
+        user = get_user_by_id(user_id)
+        if user:
+            excel_manager.log_activity(
+                action=f"{user['fullname']} updated seat {seat_code}",
+                user_id=user_id
+            )
+        
+        return jsonify({'message': 'Seat updated successfully'}), 200
+        
+    except Exception as e:
+        print(f"Error updating seat: {str(e)}")
+        return jsonify({'error': 'An error occurred while updating seat'}), 500
+
+
+@app.route('/api/seats/admin/<seat_code>', methods=['DELETE'])
+@login_required
+def delete_seat(seat_code):
+    """Delete a seat (admin only)"""
+    user_type = session.get('user_type')
+    
+    if user_type != 'admin':
+        return jsonify({'error': 'Unauthorized - Admin access required'}), 403
+    
+    try:
+        # Delete seat
+        result = seats_manager.delete_seat(seat_code)
+        
+        if not result['success']:
+            return jsonify({'error': result.get('error', 'Failed to delete seat')}), 400
+        
+        # Log activity
+        user_id = session.get('user_id')
+        user = get_user_by_id(user_id)
+        if user:
+            excel_manager.log_activity(
+                action=f"{user['fullname']} deleted seat {seat_code}",
+                user_id=user_id
+            )
+        
+        return jsonify({'message': 'Seat deleted successfully'}), 200
+        
+    except Exception as e:
+        print(f"Error deleting seat: {str(e)}")
+        return jsonify({'error': 'An error occurred while deleting seat'}), 500
+
 if __name__ == '__main__':
     # Ensure Excel files exist
     excel_manager.initialize_files()
+    seats_manager.initialize_seats_file()
     
     print("=" * 50)
     print("ESSARK Backend Server Starting...")
     print("=" * 50)
     print("Available endpoints:")
-    print("  POST /api/auth/signup")
-    print("  POST /api/auth/login")
-    print("  POST /api/auth/logout")
-    print("  GET  /api/auth/me")
-    print("  POST /api/activities/log")
-    print("  GET  /api/activities (admin only)")
-    print("  GET  /api/users (admin only)")
-    print("  GET  /health")
+    print("  AUTH:")
+    print("    POST /api/auth/signup")
+    print("    POST /api/auth/login")
+    print("    POST /api/auth/logout")
+    print("    GET  /api/auth/me")
+    print("    POST /api/auth/check-email")
+    print()
+    print("  SEATS:")
+    print("    GET  /api/seats (all seats, supports filters)")
+    print("    GET  /api/seats/available")
+    print("    GET  /api/seats/<seat_code>")
+    print("    POST /api/seats/<seat_code>/purchase (login required)")
+    print("    GET  /api/seats/my-seats (login required)")
+    print("    GET  /api/seats/statistics (admin only)")
+    print("    POST /api/seats/admin/add (admin only)")
+    print("    PUT  /api/seats/admin/<seat_code> (admin only)")
+    print("    DELETE /api/seats/admin/<seat_code> (admin only)")
+    print()
+    print("  ACTIVITIES & USERS:")
+    print("    POST /api/activities/log (login required)")
+    print("    GET  /api/activities (admin only)")
+    print("    GET  /api/users (admin only)")
+    print()
+    print("  HEALTH:")
+    print("    GET  /health")
     print("=" * 50)
     
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -4,6 +4,7 @@ import { DataProvider } from './contexts/DataContext';
 import Login from './pages/Login';
 import MainApp from './pages/mainApp';
 import Signup from './pages/Signup';
+import styles from './styles/global.css';
 
 function App() {
   return (

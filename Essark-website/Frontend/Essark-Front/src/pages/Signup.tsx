@@ -70,7 +70,7 @@ function Signup() {
         }),
       });
 
-      navigate('/app');
+      navigate('/mainApp');
     } catch (err: any) {
       setError(err.message || 'Signup failed');
     } finally {
@@ -177,7 +177,7 @@ function Signup() {
         </form>
 
         <p className={styles.redirectText}>
-          Already have an account? <a href="/login">Login here</a>
+          Already have an account? <a href="/">Login here</a>
         </p>
       </div>
     </div>

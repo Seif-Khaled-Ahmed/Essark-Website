@@ -5,28 +5,24 @@ import type { Seat, Order, User as UserType, Activity } from '../types';
 
 interface DataContextType {
   // User data
-  emptySeats: Seat[];
-  listedSeats: Seat[];
-  myOrders: Order[];
-  ownedSeats: Seat[];
+  availableSeats: Seat[];  // Changed from emptySeats
+  mySeats: Seat[];         // Changed from ownedSeats
+  myOrders: Order[];       // Note: Orders system not implemented in backend yet
   
   // Admin data
   allSeats: Seat[];
-  pendingOrders: Order[];
-  allOrders: Order[];
   allUsers: UserType[];
   activities: Activity[];
+  statistics: any | null;  // Added for admin statistics
   
   // Setters
-  setEmptySeats: (seats: Seat[]) => void;
-  setListedSeats: (seats: Seat[]) => void;
+  setAvailableSeats: (seats: Seat[]) => void;
+  setMySeats: (seats: Seat[]) => void;
   setMyOrders: (orders: Order[]) => void;
-  setOwnedSeats: (seats: Seat[]) => void;
   setAllSeats: (seats: Seat[]) => void;
-  setPendingOrders: (orders: Order[]) => void;
-  setAllOrders: (orders: Order[]) => void;
   setAllUsers: (users: UserType[]) => void;
   setActivities: (activities: Activity[]) => void;
+  setStatistics: (stats: any) => void;
   
   // Actions
   loadAllData: (user: UserType) => Promise<void>;
@@ -35,92 +31,80 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [emptySeats, setEmptySeats] = useState<Seat[]>([]);
-  const [listedSeats, setListedSeats] = useState<Seat[]>([]);
+  const [availableSeats, setAvailableSeats] = useState<Seat[]>([]);
+  const [mySeats, setMySeats] = useState<Seat[]>([]);
   const [myOrders, setMyOrders] = useState<Order[]>([]);
-  const [ownedSeats, setOwnedSeats] = useState<Seat[]>([]);
   const [allSeats, setAllSeats] = useState<Seat[]>([]);
-  const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
-  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [allUsers, setAllUsers] = useState<UserType[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [statistics, setStatistics] = useState<any | null>(null);
 
   const loadAllData = async (user: UserType) => {
     try {
-      // Load marketplace data
-      const emptySeatsResponse = await fetch('/api/seats/empty', {
+      // Load available seats (public endpoint)
+      const availableSeatsResponse = await fetch('/api/seats/available', {
         credentials: 'include'
       });
-      if (emptySeatsResponse.ok) {
-        const data = await emptySeatsResponse.json();
-        setEmptySeats(data);
+      if (availableSeatsResponse.ok) {
+        const data = await availableSeatsResponse.json();
+        setAvailableSeats(data.seats || []);
       }
       
-      const listedSeatsResponse = await fetch('/api/seats/listed', {
+      // Load user's purchased seats (requires login)
+      const mySeatsResponse = await fetch('/api/seats/my-seats', {
         credentials: 'include'
       });
-      if (listedSeatsResponse.ok) {
-        const data = await listedSeatsResponse.json();
-        setListedSeats(data);
+      if (mySeatsResponse.ok) {
+        const data = await mySeatsResponse.json();
+        setMySeats(data.seats || []);
       }
       
-      // Load user-specific data
-      const myOrdersResponse = await fetch('/api/orders/my', {
-        credentials: 'include'
-      });
-      if (myOrdersResponse.ok) {
-        const data = await myOrdersResponse.json();
-        setMyOrders(data);
-      }
-      
-      const ownedSeatsResponse = await fetch('/api/seats/owned', {
-        credentials: 'include'
-      });
-      if (ownedSeatsResponse.ok) {
-        const data = await ownedSeatsResponse.json();
-        setOwnedSeats(data);
-      }
+      // Note: Orders system not implemented in backend yet
+      // You can add this endpoint when you implement orders
+      // const myOrdersResponse = await fetch('/api/orders/my', {
+      //   credentials: 'include'
+      // });
+      // if (myOrdersResponse.ok) {
+      //   const data = await myOrdersResponse.json();
+      //   setMyOrders(data);
+      // }
       
       // Load admin-specific data if admin
       if (user.type === 'admin') {
-        const allSeatsResponse = await fetch('/api/seats/all', {
+        // Get all seats (with filters support)
+        const allSeatsResponse = await fetch('/api/seats', {
           credentials: 'include'
         });
         if (allSeatsResponse.ok) {
           const data = await allSeatsResponse.json();
-          setAllSeats(data);
+          setAllSeats(data.seats || []);
         }
         
-        const pendingOrdersResponse = await fetch('/api/orders/pending', {
+        // Get statistics
+        const statsResponse = await fetch('/api/seats/statistics', {
           credentials: 'include'
         });
-        if (pendingOrdersResponse.ok) {
-          const data = await pendingOrdersResponse.json();
-          setPendingOrders(data);
+        if (statsResponse.ok) {
+          const data = await statsResponse.json();
+          setStatistics(data.statistics || null);
         }
         
-        const allOrdersResponse = await fetch('/api/orders/all', {
-          credentials: 'include'
-        });
-        if (allOrdersResponse.ok) {
-          const data = await allOrdersResponse.json();
-          setAllOrders(data);
-        }
-        
-        const allUsersResponse = await fetch('/api/users/all', {
+        // Get all users
+        const allUsersResponse = await fetch('/api/users', {
           credentials: 'include'
         });
         if (allUsersResponse.ok) {
           const data = await allUsersResponse.json();
-          setAllUsers(data);
+          setAllUsers(data.users || []);
         }
         
+        // Get activities
         const activitiesResponse = await fetch('/api/activities', {
           credentials: 'include'
         });
         if (activitiesResponse.ok) {
           const data = await activitiesResponse.json();
-          setActivities(data);
+          setActivities(data.activities || []);
         }
       }
     } catch (error) {
@@ -131,24 +115,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
   return (
     <DataContext.Provider
       value={{
-        emptySeats,
-        listedSeats,
+        availableSeats,
+        mySeats,
         myOrders,
-        ownedSeats,
         allSeats,
-        pendingOrders,
-        allOrders,
         allUsers,
         activities,
-        setEmptySeats,
-        setListedSeats,
+        statistics,
+        setAvailableSeats,
+        setMySeats,
         setMyOrders,
-        setOwnedSeats,
         setAllSeats,
-        setPendingOrders,
-        setAllOrders,
         setAllUsers,
         setActivities,
+        setStatistics,
         loadAllData,
       }}
     >
