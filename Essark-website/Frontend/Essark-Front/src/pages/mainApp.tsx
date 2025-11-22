@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import Header from '../components/layout/Header';
@@ -11,17 +11,20 @@ import PendingApprovals from '../components/admin/PendingApprovals';
 import SeatManagement from '../components/admin/SeatManagement';
 import UserManagement from '../components/admin/UserManagement';
 import OrderHistory from '../components/admin/OrderHistory';
-import styles from '../styles/MainApp.module.css';
+import styles from '../styles/mainApp.module.css';
+
+const REFRESH_INTERVAL = 30000; // Refresh every 30 seconds
 
 function MainApp() {
   const { currentUser, isLoading } = useAuth();
   const { loadAllData } = useData();
   const [activePage, setActivePage] = useState<string>('marketplace');
 
-  // All hooks must be called BEFORE any conditional returns
+  // Load data when user first arrives
   useEffect(() => {
-    console.log('🔄 MainApp useEffect - currentUser:', currentUser);
     if (currentUser) {
+      console.log('🔄 Initial data load for user:', currentUser.name);
+      
       if (currentUser.type === 'admin') {
         setActivePage('dashboard');
       } else {
@@ -30,18 +33,32 @@ function MainApp() {
       
       loadAllData(currentUser);
     }
-  }, [currentUser, loadAllData]);
+  }, [currentUser?.id]); // Only re-run if user ID changes (login/logout)
 
-  // NOW we can do conditional rendering
+  // Set up periodic refresh
+  useEffect(() => {
+    if (!currentUser) return;
+
+    console.log('⏰ Setting up data refresh interval');
+    const interval = setInterval(() => {
+      console.log('🔄 Periodic data refresh');
+      loadAllData(currentUser);
+    }, REFRESH_INTERVAL);
+
+    return () => {
+      console.log('🛑 Clearing data refresh interval');
+      clearInterval(interval);
+    };
+  }, [currentUser?.id, loadAllData]); // Re-setup if user changes
+
   if (isLoading) {
-    console.log('⏳ Showing loading state');
     return (
       <div style={{ 
         display: 'flex', 
         justifyContent: 'center', 
         alignItems: 'center', 
         height: '100vh',
-        backgroundColor: '#ffffff'
+        backgroundColor: '#f5f9f9'
       }}>
         Loading...
       </div>
@@ -49,11 +66,8 @@ function MainApp() {
   }
 
   if (!currentUser) {
-    console.log('🚫 No currentUser, returning null');
     return null;
   }
-
-  console.log('✅ Rendering MainApp content');
 
   const renderPage = () => {
     if (activePage === 'marketplace') return <Marketplace />;

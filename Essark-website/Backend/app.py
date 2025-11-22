@@ -15,12 +15,17 @@ app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_NAME'] = 'session'
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7)
 
-# Enable CORS with credentials
+# Enable CORS with credentials - FIXED CONFIGURATION
 CORS(app, 
      supports_credentials=True, 
      origins=['http://localhost:3000', 'http://localhost:5173'],
-     allow_headers=['Content-Type'],
-     methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
+     allow_headers=['Content-Type', 'Authorization'],
+     expose_headers=['Content-Type'],
+     methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+     send_wildcard=False,
+     always_send=True,
+     max_age=3600)
+
 # Initialize Excel Manager
 excel_manager = ExcelManager()
 seats_manager = SeatsManager()
@@ -34,6 +39,19 @@ def login_required(f):
             return jsonify({'error': 'Unauthorized'}), 401
         return f(*args, **kwargs)
     return decorated_function
+
+
+# Add explicit OPTIONS handler for all routes
+@app.after_request
+def after_request(response):
+    """Add CORS headers to every response"""
+    origin = request.headers.get('Origin')
+    if origin in ['http://localhost:3000', 'http://localhost:5173']:
+        response.headers.add('Access-Control-Allow-Origin', origin)
+        response.headers.add('Access-Control-Allow-Credentials', 'true')
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+        response.headers.add('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
+    return response
 
 
 @app.route('/api/auth/login', methods=['POST'])
@@ -371,44 +389,159 @@ def get_seat(seat_code):
         return jsonify({'error': 'Failed to fetch seat'}), 500
 
 
-@app.route('/api/seats/<seat_code>/purchase', methods=['POST'])
-@login_required
+@app.route('/api/seats/<seat_code>/purchase', methods=['POST', 'OPTIONS'])
 def purchase_seat(seat_code):
     """Purchase a seat"""
+    # Handle preflight BEFORE checking authentication
+    if request.method == 'OPTIONS':
+        return '', 200
+    
+    # Now check authentication for POST requests
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
+        
     try:
+        print(f"=== PURCHASE REQUEST START ===")
+        print(f"Seat code: {seat_code}")
+        print(f"Session user_id: {session.get('user_id')}")
+        
         user_id = session.get('user_id')
+        
+        # Get user details
+        user = get_user_by_id(user_id)
+        if not user:
+            print(f"User not found: {user_id}")
+            return jsonify({'error': 'User not found'}), 404
+        
+        print(f"User found: {user['fullname']}")
         
         # Check seat exists
         seat = seats_manager.get_seat_by_code(seat_code)
         if not seat:
+            print(f"Seat not found: {seat_code}")
             return jsonify({'error': 'Seat not found'}), 404
+        
+        print(f"Seat found: {seat}")
         
         # Check if seat is available
         if seat['availability'] != 'available':
+            print(f"Seat not available: {seat['availability']}")
             return jsonify({'error': 'Seat is not available for purchase'}), 400
         
-        # Purchase seat
-        result = seats_manager.purchase_seat(seat_code, user_id)
+        # Purchase seat with user information for transaction logging
+        print("Calling seats_manager.purchase_seat...")
+        result = seats_manager.purchase_seat(
+            seat_code, 
+            user_id,
+            user_name=user['fullname'],
+            user_email=user['email_address']
+        )
+        
+        print(f"Purchase result: {result}")
         
         if not result['success']:
+            print(f"Purchase failed: {result.get('error')}")
             return jsonify({'error': result.get('error', 'Failed to purchase seat')}), 400
         
         # Log the activity
-        user = get_user_by_id(user_id)
-        if user:
-            excel_manager.log_activity(
-                action=f"{user['fullname']} purchased seat {seat_code}",
-                user_id=user_id
-            )
+        excel_manager.log_activity(
+            action=f"{user['fullname']} purchased seat {seat_code}",
+            user_id=user_id
+        )
         
+        print("=== PURCHASE REQUEST SUCCESS ===")
         return jsonify({
             'message': 'Seat purchased successfully',
             'seat': result['seat']
         }), 200
         
     except Exception as e:
+        print(f"=== PURCHASE REQUEST ERROR ===")
         print(f"Error purchasing seat: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return jsonify({'error': 'An error occurred during purchase'}), 500
+
+
+@app.route('/api/seats/<seat_code>/sell', methods=['POST', 'OPTIONS'])
+def sell_seat(seat_code):
+    """Sell a seat back to the market with a new price"""
+    # Handle preflight BEFORE checking authentication
+    if request.method == 'OPTIONS':
+        return '', 200
+    
+    # Now check authentication for POST requests
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
+        
+    try:
+        print(f"=== SELL REQUEST START ===")
+        print(f"Seat code: {seat_code}")
+        
+        user_id = session.get('user_id')
+        data = request.get_json()
+        
+        print(f"Request data: {data}")
+        
+        # Get user details
+        user = get_user_by_id(user_id)
+        if not user:
+            print(f"User not found: {user_id}")
+            return jsonify({'error': 'User not found'}), 404
+        
+        print(f"User found: {user['fullname']}")
+        
+        # Get the new price from request
+        new_price = data.get('price')
+        
+        if not new_price:
+            print("Price not provided")
+            return jsonify({'error': 'Price is required'}), 400
+        
+        print(f"New price: {new_price}")
+        
+        # Check seat exists
+        seat = seats_manager.get_seat_by_code(seat_code)
+        if not seat:
+            print(f"Seat not found: {seat_code}")
+            return jsonify({'error': 'Seat not found'}), 404
+        
+        print(f"Seat found: {seat}")
+        
+        # Sell seat with user information for transaction logging
+        print("Calling seats_manager.sell_seat...")
+        result = seats_manager.sell_seat(
+            seat_code, 
+            user_id, 
+            new_price,
+            user_name=user['fullname'],
+            user_email=user['email_address']
+        )
+        
+        print(f"Sell result: {result}")
+        
+        if not result['success']:
+            print(f"Sell failed: {result.get('error')}")
+            return jsonify({'error': result.get('error', 'Failed to sell seat')}), 400
+        
+        # Log the activity
+        excel_manager.log_activity(
+            action=f"{user['fullname']} sold seat {seat_code} for {new_price} EGP",
+            user_id=user_id
+        )
+        
+        print("=== SELL REQUEST SUCCESS ===")
+        return jsonify({
+            'message': 'Seat sold successfully',
+            'seat': result['seat']
+        }), 200
+        
+    except Exception as e:
+        print(f"=== SELL REQUEST ERROR ===")
+        print(f"Error selling seat: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': 'An error occurred while selling seat'}), 500
 
 
 @app.route('/api/seats/my-seats', methods=['GET'])
@@ -575,6 +708,7 @@ def delete_seat(seat_code):
         print(f"Error deleting seat: {str(e)}")
         return jsonify({'error': 'An error occurred while deleting seat'}), 500
 
+
 if __name__ == '__main__':
     # Ensure Excel files exist
     excel_manager.initialize_files()
@@ -596,6 +730,7 @@ if __name__ == '__main__':
     print("    GET  /api/seats/available")
     print("    GET  /api/seats/<seat_code>")
     print("    POST /api/seats/<seat_code>/purchase (login required)")
+    print("    POST /api/seats/<seat_code>/sell (login required)")
     print("    GET  /api/seats/my-seats (login required)")
     print("    GET  /api/seats/statistics (admin only)")
     print("    POST /api/seats/admin/add (admin only)")

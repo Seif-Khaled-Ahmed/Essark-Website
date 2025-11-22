@@ -1,7 +1,27 @@
 .seatsGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+    .seatsGrid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .seatsGrid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .seatsGrid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .seatCard {
@@ -64,4 +84,111 @@
     font-size: 11px;
     color: #999;
     margin-bottom: 8px;
+}
+
+.seatInfo {
+    margin: 8px 0;
+}
+
+.institution {
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+.program {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.seatPrice {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--success);
+    margin: 6px 0;
+}
+
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.popupContent {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-width: 500px;
+    width: 90%;
+}
+
+.popupContent h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--primary);
+}
+
+.popupDetails {
+    background-color: #f5f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.popupDetails p {
+    margin: 10px 0;
+    font-size: 16px;
+}
+
+.errorMessage {
+    background-color: #ffebee;
+    color: var(--danger);
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.popupActions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.popupActions button {
+    min-width: 120px;
+}
+.priceInput {
+    margin: 20px 0;
+}
+
+.priceInput label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.priceInput input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.priceInput input:focus {
+    outline: none;
+    border-color: var(--accent);
 }

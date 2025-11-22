@@ -26,12 +26,12 @@ function Sidebar({ activePage, onPageChange }: SidebarProps) {
               </button>
             </li>
             <li className={styles.navItem}>
-              <button 
+              {/* <button 
                 className={`${styles.navLink} ${activePage === 'myOrders' ? styles.active : ''}`}
                 onClick={() => onPageChange('myOrders')}
               >
                 My Orders
-              </button>
+              </button> */}
             </li>
             <li className={styles.navItem}>
               <button 

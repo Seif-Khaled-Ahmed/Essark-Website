@@ -5,13 +5,13 @@ import pageStyles from '../../styles/Page.module.css';
 import seatStyles from '../../styles/SeatCard.module.css';
 
 function MySeats() {
-  const { ownedSeats } = useData();
+  const { mySeats } = useData(); // Changed from ownedSeats
   const { listSeat } = useSeats();
 
-  const handleListSeat = (seatId: string) => {
+  const handleListSeat = (seatCode: string) => {
     const description = prompt('Enter listing description:');
     if (description) {
-      listSeat(seatId, description);
+      listSeat(seatCode, description);
     }
   };
 
@@ -25,17 +25,21 @@ function MySeats() {
       <div className={pageStyles.sectionCard}>
         <div className={pageStyles.sectionHeader}>
           <h2 className={pageStyles.sectionTitle}>Owned Seats</h2>
-          <span className={pageStyles.sectionCount}>{ownedSeats.length} seats</span>
+          <span className={pageStyles.sectionCount}>{mySeats.length} seats</span>
         </div>
         <div className={seatStyles.seatsGrid}>
-          {ownedSeats.map(seat => (
-            <SeatCard
-              key={seat.id}
-              seat={seat}
-              onAction={seat.status !== 'listed' ? handleListSeat : undefined}
-              actionLabel={seat.status !== 'listed' ? 'List for Sale' : undefined}
-            />
-          ))}
+          {mySeats.length > 0 ? (
+            mySeats.map(seat => (
+              <SeatCard
+                key={seat.seat_code}
+                seat={seat}
+                onAction={seat.availability === 'sold' ? handleListSeat : undefined}
+                actionLabel={seat.availability === 'sold' ? 'List for Sale' : undefined}
+              />
+            ))
+          ) : (
+            <p>You don't own any seats yet. Visit the marketplace to purchase seats!</p>
+          )}
         </div>
       </div>
     </div>

@@ -7,31 +7,33 @@ import pageStyles from '../../styles/Page.module.css';
 import seatStyles from '../../styles/SeatCard.module.css';
 
 function Marketplace() {
-  const { emptySeats, listedSeats } = useData();
+  const { availableSeats } = useData();  // Only available seats now
   const { purchaseSeat } = useSeats();
   const [searchValue, setSearchValue] = useState('');
   const [filterValue, setFilterValue] = useState('');
 
   const filteredSeats = () => {
-    let seats = [...emptySeats, ...listedSeats];
+    let seats = availableSeats;  // Use availableSeats
     
     if (searchValue) {
       seats = seats.filter(seat => 
-        seat.id.toLowerCase().includes(searchValue.toLowerCase())
+        seat.seat_code?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        seat.institution?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        seat.program?.toLowerCase().includes(searchValue.toLowerCase())
       );
     }
     
-    if (filterValue === 'available') {
-      seats = seats.filter(seat => seat.status === 'available');
-    } else if (filterValue === 'listed') {
-      seats = seats.filter(seat => seat.status === 'listed');
+    if (filterValue === 'essark') {
+      seats = seats.filter(seat => seat.owner === 'essark');
+    } else if (filterValue === 'user') {
+      seats = seats.filter(seat => seat.owner !== 'essark');
     }
     
     return seats;
   };
 
-  const emptySeatsFiltered = filteredSeats().filter(s => s.status === 'available');
-  const listedSeatsFiltered = filteredSeats().filter(s => s.status === 'listed');
+  const essarkSeats = filteredSeats().filter(s => s.owner === 'essark');
+  const userSeats = filteredSeats().filter(s => s.owner !== 'essark');
 
   return (
     <div className={pageStyles.page}>
@@ -47,44 +49,52 @@ function Marketplace() {
         onFilterChange={setFilterValue}
         filterOptions={[
           { value: '', label: 'All Categories' },
-          { value: 'available', label: 'Empty Seats' },
-          { value: 'listed', label: 'For Sale by Users' }
+          { value: 'essark', label: 'Direct from Platform' },
+          { value: 'user', label: 'For Sale by Users' }
         ]}
-        searchPlaceholder="Search by Seat ID..."
+        searchPlaceholder="Search by Seat ID, Institution, or Program..."
       />
 
       <div className={pageStyles.sectionCard}>
         <div className={pageStyles.sectionHeader}>
-          <h2 className={pageStyles.sectionTitle}>Empty Seats (Direct from Platform)</h2>
-          <span className={pageStyles.sectionCount}>{emptySeatsFiltered.length} available</span>
+          <h2 className={pageStyles.sectionTitle}>Seats from Platform</h2>
+          <span className={pageStyles.sectionCount}>{essarkSeats.length} available</span>
         </div>
         <div className={seatStyles.seatsGrid}>
-          {emptySeatsFiltered.map(seat => (
-            <SeatCard
-              key={seat.id}
-              seat={seat}
-              onAction={purchaseSeat}
-              actionLabel="Purchase"
-            />
-          ))}
+          {essarkSeats.length > 0 ? (
+            essarkSeats.map(seat => (
+              <SeatCard
+                key={seat.seat_code}
+                seat={seat}
+                onAction={purchaseSeat}
+                actionLabel="Purchase"
+              />
+            ))
+          ) : (
+            <p>No seats available from platform</p>
+          )}
         </div>
       </div>
 
       <div className={pageStyles.sectionCard}>
         <div className={pageStyles.sectionHeader}>
           <h2 className={pageStyles.sectionTitle}>Seats for Sale by Users</h2>
-          <span className={pageStyles.sectionCount}>{listedSeatsFiltered.length} available</span>
+          <span className={pageStyles.sectionCount}>{userSeats.length} available</span>
         </div>
         <div className={seatStyles.seatsGrid}>
-          {listedSeatsFiltered.map(seat => (
-            <SeatCard
-              key={seat.id}
-              seat={seat}
-              onAction={purchaseSeat}
-              actionLabel="Purchase"
-              showListedBy
-            />
-          ))}
+          {userSeats.length > 0 ? (
+            userSeats.map(seat => (
+              <SeatCard
+                key={seat.seat_code}
+                seat={seat}
+                onAction={purchaseSeat}
+                actionLabel="Purchase"
+                showListedBy
+              />
+            ))
+          ) : (
+            <p>No seats listed by users</p>
+          )}
         </div>
       </div>
     </div>

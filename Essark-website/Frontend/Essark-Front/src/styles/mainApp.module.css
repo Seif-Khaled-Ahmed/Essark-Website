@@ -2,21 +2,24 @@
     min-height: 100vh;
     background-color: #f5f9f9;
     width: 100%;
+    position: relative;
 }
 
 .appLayout {
     display: flex;
+    flex-direction: row;
+    align-items: flex-start;
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 0;  /* Match header padding */
-    min-height: calc(100vh - 70px);
     background-color: transparent;
+    position: relative;
 }
 
 .mainContent {
     flex: 1;
     padding: 20px;
-    overflow-y: auto;
     background-color: transparent;
+    width: 0;
+    position: relative;
 }

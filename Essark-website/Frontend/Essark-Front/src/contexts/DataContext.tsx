@@ -42,7 +42,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const loadAllData = async (user: UserType) => {
     try {
       // Load available seats (public endpoint)
-      const availableSeatsResponse = await fetch('/api/seats/available', {
+      const availableSeatsResponse = await fetch('http://localhost:5000/api/seats/available', {
         credentials: 'include'
       });
       if (availableSeatsResponse.ok) {
@@ -51,7 +51,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
       
       // Load user's purchased seats (requires login)
-      const mySeatsResponse = await fetch('/api/seats/my-seats', {
+      const mySeatsResponse = await fetch('http://localhost:5000/api/seats/my-seats', {
         credentials: 'include'
       });
       if (mySeatsResponse.ok) {
@@ -61,7 +61,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       
       // Note: Orders system not implemented in backend yet
       // You can add this endpoint when you implement orders
-      // const myOrdersResponse = await fetch('/api/orders/my', {
+      // const myOrdersResponse = await fetch('http://localhost:5000/api/orders/my', {
       //   credentials: 'include'
       // });
       // if (myOrdersResponse.ok) {
@@ -72,7 +72,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       // Load admin-specific data if admin
       if (user.type === 'admin') {
         // Get all seats (with filters support)
-        const allSeatsResponse = await fetch('/api/seats', {
+        const allSeatsResponse = await fetch('http://localhost:5000/api/seats', {
           credentials: 'include'
         });
         if (allSeatsResponse.ok) {
@@ -81,7 +81,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         
         // Get statistics
-        const statsResponse = await fetch('/api/seats/statistics', {
+        const statsResponse = await fetch('http://localhost:5000/api/seats/statistics', {
           credentials: 'include'
         });
         if (statsResponse.ok) {
@@ -90,7 +90,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         
         // Get all users
-        const allUsersResponse = await fetch('/api/users', {
+        const allUsersResponse = await fetch('http://localhost:5000/api/users', {
           credentials: 'include'
         });
         if (allUsersResponse.ok) {
@@ -99,7 +99,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         
         // Get activities
-        const activitiesResponse = await fetch('/api/activities', {
+        const activitiesResponse = await fetch('http://localhost:5000/api/activities', {
           credentials: 'include'
         });
         if (activitiesResponse.ok) {

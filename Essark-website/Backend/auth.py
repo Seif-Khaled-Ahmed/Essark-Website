@@ -19,6 +19,10 @@ def authenticate_user(email, password):
     users = excel_manager.get_all_users()
     
     for user in users:
+        # Skip users with invalid email
+        if not user.get('email_address') or not isinstance(user['email_address'], str):
+            continue
+            
         if user['email_address'].lower() == email.lower():
             # Check password
             if verify_password(password, user['password']):
@@ -29,13 +33,12 @@ def authenticate_user(email, password):
                     'email_address': user['email_address'],
                     'phone_number': user['phone_number'],
                     'national_id': user['national_id'],
-                    'type': user['type']
+                    'type': user.get('type', 'user')  # Default to 'user' if type is missing
                 }
             else:
                 return None
     
     return None
-
 
 def get_user_by_id(user_id):
     """Get user by usercode"""
@@ -61,6 +64,10 @@ def get_user_by_email(email):
     users = excel_manager.get_all_users()
     
     for user in users:
+        # Skip users with invalid email
+        if not user.get('email_address') or not isinstance(user['email_address'], str):
+            continue
+            
         if user['email_address'].lower() == email.lower():
             # Return user data without password
             return {
@@ -69,7 +76,7 @@ def get_user_by_email(email):
                 'email_address': user['email_address'],
                 'phone_number': user['phone_number'],
                 'national_id': user['national_id'],
-                'type': user['type']
+                'type': user.get('type', 'user')
             }
     
     return None

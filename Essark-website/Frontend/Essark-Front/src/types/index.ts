@@ -7,11 +7,17 @@ export interface User {
 }
 
 export interface Seat {
-  id: string;
-  status: 'available' | 'pending' | 'sold' | 'listed';
-  owner?: string;
-  listedBy?: string;
-  description?: string;
+  seat_code: string;        // Primary identifier
+  price: number;
+  institution: string;
+  program: string;
+  availability: string;     // 'available', 'sold', etc.
+  owner: string;           // 'essark' or usercode
+  purchase_date?: string;  // Optional, only if purchased
+  
+  // You might also have these from your old structure - keep if needed
+  id?: string;             // Keep for backward compatibility if needed
+  status?: string;         // Keep if you're using it elsewhere
 }
 
 export interface Order {
